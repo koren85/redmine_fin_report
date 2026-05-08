@@ -40,9 +40,13 @@ module RedmineFinReports
           row += [''] * (criteria.length - level - 1)
 
           if criteria.include?('issue')
+            issue_index = criteria.index('issue')
             if criteria[level] == 'issue' && value.to_s.present?
               est = hours_for_value.first && hours_for_value.first['estimated_hours']
               row << (est.to_f > 0 ? est : '')
+            elsif level < issue_index
+              sub_est = hours_for_value.each_with_object({}) { |h, m| m[h['issue']] = h['estimated_hours'] if h['issue'] }.values.compact.sum
+              row << (sub_est > 0 ? sub_est : '')
             else
               row << ''
             end

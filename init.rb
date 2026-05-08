@@ -2,6 +2,7 @@
 
 require File.expand_path('../lib/redmine_fin_reports/patches/time_report_patch', __FILE__)
 require File.expand_path('../lib/redmine_fin_reports/patches/timelog_helper_patch', __FILE__)
+require File.expand_path('../lib/redmine_fin_reports/patches/xlsx_report_helper_patch', __FILE__)
 
 Redmine::Plugin.register :redmine_fin_reports do
   name        'Redmine Financial Reports'
@@ -23,5 +24,19 @@ Rails.configuration.to_prepare do
 
   unless TimelogHelper.ancestors.include?(RedmineFinReports::Patches::TimelogHelperPatch)
     TimelogHelper.prepend RedmineFinReports::Patches::TimelogHelperPatch
+  end
+
+  # Prepend onto TimelogControllerPatch (the module that the third-party XLSX
+  # plugin itself prepends into TimelogController). Prepending onto
+  # XlsxReportHelper directly does NOT cascade into TimelogController, because
+  # XlsxReportHelper is *included* into TimelogControllerPatch — Ruby snapshots
+  # the include's ancestor chain, so a later prepend on the module is invisible
+  # to the class. Prepending onto TimelogControllerPatch works because it is
+  # itself prepended (not included) into TimelogController, and prepend cascades
+  # through prepend.
+  if defined?(RedmineXlsxFormatIssueExporter::TimelogControllerPatch)
+    unless RedmineXlsxFormatIssueExporter::TimelogControllerPatch.ancestors.include?(RedmineFinReports::Patches::XlsxReportHelperPatch)
+      RedmineXlsxFormatIssueExporter::TimelogControllerPatch.prepend RedmineFinReports::Patches::XlsxReportHelperPatch
+    end
   end
 end

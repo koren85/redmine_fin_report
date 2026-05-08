@@ -6,9 +6,13 @@
 <td class="name"><%= format_criteria_value(@report.available_criteria[criterias[level]], value) %></td>
 <%= ("<td></td>" * (criterias.length - level - 1)).html_safe -%>
 <% if @report.criteria.include?('issue') -%>
+  <% issue_index = criterias.index('issue') -%>
   <% if criterias[level] == 'issue' && value.to_s.present? -%>
     <% est = @report.estimated_hours_by_issue[value.to_i] -%>
     <td class="hours estimated"><%= html_hours(format_hours(est)) if est && est.to_f > 0 %></td>
+  <% elsif level < issue_index -%>
+    <% sub_est = hours_for_value.each_with_object({}) { |h, m| m[h['issue']] = h['estimated_hours'] if h['issue'] }.values.compact.sum -%>
+    <td class="hours estimated"><%= html_hours(format_hours(sub_est)) if sub_est > 0 %></td>
   <% else -%>
     <td></td>
   <% end -%>
