@@ -5,7 +5,7 @@ require File.expand_path('../lib/redmine_fin_reports/patches/timelog_helper_patc
 
 Redmine::Plugin.register :redmine_fin_reports do
   name        'Redmine Financial Reports'
-  author      'aleksandrcernaev'
+  author      'aleksandr chernayev'
   description 'Adds estimated hours column to /time_entries/report'
   version     '0.1.0'
   requires_redmine version_or_higher: '4.1.0'
